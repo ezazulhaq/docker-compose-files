@@ -1,7 +1,7 @@
 services:
   code-server:
     image: ghcr.io/ezazulhaq/custom-code-server:latest
-    restart: unless-stopped
+    restart: "on-failure"
     expose:
       - 8080
     volumes:
@@ -12,6 +12,7 @@ services:
     environment:
       - PASSWORD=${PASSWORD}
       - TZ=${TZ}
+      - CODE_SERVER_IDLE_TIMEOUT_SECONDS=900
       - DOCKER_CONFIG=/home/coder/.docker
       - DOCKER_DATA=${DOCKER_DATA:-/mnt/data/docker}
     user: "1001:1001"
