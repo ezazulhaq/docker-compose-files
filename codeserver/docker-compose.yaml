@@ -18,20 +18,7 @@ services:
     group_add:
       - 988
     command: /home/coder/workspace
-    networks:
-      - dokploy-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=dokploy-network"
-      - "traefik.http.routers.codeserver.rule=Host(`code.${DOMAIN_NAME}`)"
-      - "traefik.http.routers.codeserver.entrypoints=websecure"
-      - "traefik.http.routers.codeserver.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.codeserver.middlewares=authelia@docker"
-      - "traefik.http.services.codeserver.loadbalancer.server.port=8080"
 
 volumes:
   code-server-home:
 
-networks:
-  dokploy-network:
-    external: true

@@ -14,8 +14,6 @@ Set these in the Authelia service's Environment tab (never commit values):
 - `AUTHELIA_SESSION_SECRET` — `openssl rand -hex 32`
 - `AUTHELIA_STORAGE_ENCRYPTION_KEY` — `openssl rand -hex 32`
 
-Also set `DOMAIN_NAME` in the code-server service's environment so its
-Traefik labels resolve.
 
 ## Before deploying
 
@@ -28,13 +26,14 @@ Traefik labels resolve.
 
 ## Then switch code-server over
 
-`codeserver/docker-compose.yaml` already carries manual Traefik labels with
-the `authelia@docker` middleware. When you deploy that change:
+The compose files intentionally contain no Dokploy/Traefik networking or
+label setup — Dokploy handles that internally. In Dokploy/Traefik, point
+code-server's route at Authelia's forward-auth endpoint
+(`http://authelia:9091/api/authz/forward-auth`, or the service address
+Dokploy assigns) so every request is checked against the Authelia session.
 
-- **Remove code-server's entry from Dokploy's Domains tab.** Otherwise
-  Dokploy generates a second, unprotected router for the same host.
-- Keep code-server's own `PASSWORD` as a second gate until Authelia is
-  proven; remove it later if you want a single login.
+Keep code-server's own `PASSWORD` as a second gate until Authelia is
+proven; remove it later if you want a single login.
 
 ## Test the idle logout
 
