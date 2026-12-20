@@ -1,0 +1,16 @@
+# TEMPLATE — replace the password hash before deploying, or Authelia will
+# refuse to start (which is the safe failure mode).
+#
+# Generate a hash on the host (never commit a plaintext password):
+#   docker run --rm authelia/authelia:4.39 authelia crypto hash generate argon2
+#
+# Note: a real argon2 hash committed here is a credential verifier in git
+# history. Prefer editing this file only on the server / in Dokploy's
+# file editor if you don't want the hash in the repo.
+users:
+  ezazul:
+    displayname: 'Ezazul'
+    password: '$argon2id$REPLACE_WITH_GENERATED_HASH'
+    email: 'ezazul@example.com'
+    groups:
+      - admins

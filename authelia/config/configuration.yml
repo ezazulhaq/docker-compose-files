@@ -1,0 +1,48 @@
+# Authelia configuration.
+# Rendered with the template filter (X_AUTHELIA_CONFIG_FILTERS=template), so
+# {{ env "DOMAIN_NAME" }} is substituted from the Dokploy environment at
+# startup and no real domain or secret is committed to git.
+theme: dark
+
+server:
+  address: 'tcp://:9091'
+  endpoints:
+    authz:
+      forward-auth:
+        implementation: 'ForwardAuth'
+
+log:
+  level: info
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain: 'code.{{ env "DOMAIN_NAME" }}'
+      policy: one_factor
+
+session:
+  expiration: 12h
+  # Log out after 15 minutes with no requests. The protected service
+  # (code-server) keeps running; only the Authelia session expires.
+  inactivity: 15m
+  cookies:
+    - domain: '{{ env "DOMAIN_NAME" }}'
+      authelia_url: 'https://auth.{{ env "DOMAIN_NAME" }}'
+      default_redirection_url: 'https://code.{{ env "DOMAIN_NAME" }}'
+
+regulation:
+  max_retries: 4
+  find_time: 5m
+  ban_time: 15m
+
+storage:
+  local:
+    path: /config/db.sqlite3
+
+notifier:
+  filesystem:
+    filename: /config/notification.txt
